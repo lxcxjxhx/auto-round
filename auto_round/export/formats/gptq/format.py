@@ -48,6 +48,9 @@ class AutoGPTQFormat(OutputFormat):
         "W4A16",
         "W2A16",
         "W3A16",
+        "W5A16",
+        "W6A16",
+        "W7A16",
         "W8A16",
         "BF16",
         "W2A16G64",
@@ -106,7 +109,7 @@ class AutoGPTQFormat(OutputFormat):
     @classmethod
     def check_scheme_args(cls, scheme: QuantizationScheme) -> bool:
         error_logs = []
-        if scheme.bits not in [2, 3, 4, 8, 16]:
+        if scheme.bits not in (2, 3, 4, 8, 16, *cls.EXTENDED_BITS):
             error_logs.append(f"bits={scheme.bits}")
         if not re.search("int", scheme.data_type):
             error_logs.append(f"data_type={scheme.data_type}")

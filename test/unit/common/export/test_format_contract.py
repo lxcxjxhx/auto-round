@@ -28,6 +28,8 @@ from auto_round.utils import SUPPORTED_FORMATS
     "name,scheme,class_name,backend,immediate",
     [
         ("auto_round", "W4A16", "AutoRoundFormat", "auto_round:auto_gptq", True),
+        ("auto_round", "W5A16", "AutoRoundFormat", "auto_round:auto_gptq", True),
+        ("auto_round:auto_gptq", "W7A16", "AutoRoundFormat", "auto_round:auto_gptq", True),
         ("auto_round:auto_gptq", "W4A16", "AutoRoundFormat", "auto_round:auto_gptq", True),
         ("auto_round:gptqmodel", "W4A16", "AutoRoundFormat", "auto_round:gptqmodel", True),
         ("auto_round:auto_awq", "W4A16", "AutoRoundFormat", "auto_round:auto_awq", True),
@@ -53,6 +55,16 @@ def test_builtin_format_contract(name, scheme, class_name, backend, immediate):
     assert output_format.get_backend_name() == backend
     assert output_format.is_supported_immediate_packing() is immediate
     assert output_format.is_supported_immediate_saving() is immediate
+
+
+@pytest.mark.parametrize("bits", [5, 6, 7])
+def test_auto_gptq_still_rejects_extended_bits(bits):
+    with pytest.raises(ValueError, match=f"does not support bits={bits}"):
+        resolve_formats(
+            resolve_scheme_value(f"W{bits}A16", {}),
+            format="auto_gptq",
+            model=torch.nn.Module(),
+        )
 
 
 def test_public_format_names_match_existing_contract():
