@@ -66,13 +66,14 @@ def mxfp4_forward_kernel(
     if quest:
         mean_squared = tl.sum(x_had_grouped * x_had_grouped, axis=-1, keep_dims=True) / group_size
         mean = tl.sum(x_had_grouped, axis=-1, keep_dims=True) / group_size
-        std = tl.sqrt(mean_squared - mean * mean)
+        std = tl.sqrt(tl.maximum(mean_squared - mean * mean, 0.0))
         scales = gaussian_scale * std + 1e-8
         shared_exps = tl.exp2(tl.floor(tl.log2(scales)))
         x_had_scaled = x_had_grouped / shared_exps
     else:
         scales = tl.max(tl.abs(x_had_grouped), axis=-1, keep_dims=True)
-        shared_exps = tl.exp2(tl.floor(tl.log2(scales)) - 2) / (3 / 4)
+        safe_scales = tl.maximum(scales, 1e-30)
+        shared_exps = tl.where(scales > 0.0, tl.exp2(tl.floor(tl.log2(safe_scales)) - 2) / (3 / 4), 1.0)
         x_had_scaled = x_had_grouped / shared_exps
 
     # quantize
